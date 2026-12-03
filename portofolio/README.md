@@ -2,8 +2,8 @@
 
 Landing page portofolio pribadi untuk **Daengdul — editor foto & video amatir**.
 
-Project ini berdiri sendiri (tanpa build step) dan bisa dibuka langsung lewat browser atau
-di-serve oleh `idm-tools`.
+Project ini berdiri sendiri (tanpa build step) dan bisa dibuka langsung lewat browser.
+Karena berada di luar folder `projects/`, halaman ini tidak muncul di daftar tool portal.
 
 ## Menjalankan
 
@@ -15,15 +15,14 @@ python3 -m http.server 8081 --bind 127.0.0.1
 
 Lalu buka `http://127.0.0.1:8081/`.
 
-Atau lewat server `idm-tools`:
+Atau jalankan portal `idm-tools` secara terpisah dari folder induk:
 
 ```bash
-cd ../..
+cd ..
 npm start
 ```
 
-Portofolio akan muncul di portal dan bisa diakses lewat
-`/projects/Portofolio%20Daengdul/`.
+Halaman portofolio tetap di-serve sendiri, bukan lewat daftar project portal.
 
 ## Struktur
 

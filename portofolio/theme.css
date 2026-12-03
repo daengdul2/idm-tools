@@ -484,14 +484,18 @@ button { cursor: pointer; }
 .marquee-track {
   display: flex;
   align-items: center;
-  gap: 26px;
+  gap: 0;
   width: max-content;
   animation: marquee 32s linear infinite;
   color: var(--muted);
   font-size: .7rem;
   font-weight: 700;
   letter-spacing: .22em;
+  will-change: transform;
 }
+
+.marquee-track > span,
+.marquee-track > i { margin-right: 26px; }
 
 .marquee-track i { color: var(--accent); font-style: normal; }
 .marquee-track span { white-space: nowrap; }

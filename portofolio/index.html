@@ -321,8 +321,8 @@
 
       <form class="contact-form reveal" id="contactForm">
         <div class="field-row">
-          <label>Nama<input type="text" name="name" placeholder="Nama kamu" required></label>
-          <label>Email<input type="email" name="email" placeholder="nama@email.com" required></label>
+          <label>Nama<input type="text" name="name" placeholder="Nama kamu" autocomplete="name" required></label>
+          <label>Email<input type="email" name="email" placeholder="nama@email.com" autocomplete="email" required></label>
         </div>
         <label>Cerita singkat<textarea name="message" rows="4" placeholder="Mau bikin apa? Ada referensi?" required></textarea></label>
         <button class="btn btn-primary btn-block" type="submit">
@@ -343,7 +343,7 @@
     <a class="back-top" href="#top">Kembali ke atas ↑</a>
   </footer>
 
-  <div class="lightbox" id="lightbox" hidden>
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle" hidden>
     <button class="lightbox-close" id="lightboxClose" type="button" aria-label="Tutup pratinjau">×</button>
     <figure>
       <img id="lightboxImg" src="" alt="">
