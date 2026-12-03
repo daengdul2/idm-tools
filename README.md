@@ -7,10 +7,9 @@
 - `public/` — **hanya portal** file manager (`index.html`, `assets/portal.css`, `portal.js`, `common.js`).
 - `projects/<nama>/` — setiap tool **berdiri sendiri**: `index.html`, `app.js`, `theme.css`, `common.js`, dan `lib/` bila perlu.
 - `projects/_template/` — contoh project baru; disembunyikan dari portal.
-- `portofolio/` — contoh landing page pribadi dengan tema sendiri; di-serve terpisah, bukan tool portal.
 
 ## Project & tampilan
-Semua tool di `projects/` memakai tampilan lama yang sama, tetapi **file-nya mandiri**: setiap folder punya `theme.css` dan `common.js` sendiri dan tidak mengambil dari `/assets`. Landing page khusus seperti `portofolio/` boleh memakai tema sendiri karena bukan tool portal.
+Semua tool di `projects/` memakai tampilan lama yang sama, tetapi **file-nya mandiri**: setiap folder punya `theme.css` dan `common.js` sendiri dan tidak mengambil dari `/assets`.
 
 - Mode gelap mengikuti sistem (`prefers-color-scheme`).
 - Setiap project punya tombol toggle mode malam di header. Catatan Hitung sudah punya tombol tema sendiri (auto → terang → gelap).
@@ -40,14 +39,11 @@ Setiap folder di `projects/` bisa dibuka langsung:
 
 Tidak ada dependensi ke `/assets/theme.css` atau file di luar foldernya.
 
-## Landing page portofolio
-`portofolio/` adalah contoh landing page pribadi (Daengdul — editor foto & video amatir) dengan tema sendiri. Halaman ini tidak muncul di daftar tool portal dan di-serve terpisah:
+## Portofolio
+Landing page portofolio (Daengdul — editor foto & video amatir) sekarang punya repo sendiri:
+[`daengdul2/porto-daengdul`](https://github.com/daengdul2/porto-daengdul).
 
-```bash
-python3 -m http.server 8081 --bind 127.0.0.1 --directory portofolio
-```
-
-Untuk domain `porto.daengdul.my.id`, arahkan ingress tunnel Cloudflare ke `http://127.0.0.1:8081`.
+Repo ini hanya berisi portal dan tool di `projects/`; portofolio tidak lagi disertakan di sini.
 
 ## Jalankan portal lokal
 ```bash
