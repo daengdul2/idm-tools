@@ -1,7 +1,6 @@
 /* ============================================================
-   THEME TERPADU — dipakai semua halaman (portal & semua tool)
-   Terang/gelap otomatis mengikuti sistem; bisa dipaksa lewat
-   <html data-theme="light|dark"> (diatur oleh common.js)
+   TEMA — salinan mandiri untuk Project Baru
+   Tampilan lama dipertahankan; tidak bergantung pada /assets.
    ============================================================ */
 
 :root {

@@ -1,22 +1,61 @@
-# IDM Tools — Vercel-ready backend
+# IDM Tools — portal file + tools mandiri
 
-## Contents
-- `server.js`: Express app, also runnable locally.
-- `api/index.js`: Vercel Functions entry point.
-- `vercel.json`: routes requests to the Express function and includes `projects/**`.
-- `public/` and `projects/`: folders reserved for your frontend and project files.
+## Struktur
+- `server.js` — Express app (portal file manager + API baca-only), juga bisa jalan lokal.
+- `api/index.js` — entry point Vercel Functions.
+- `vercel.json` — route ke Express dan menyertakan `projects/**` dalam deployment.
+- `public/` — **hanya portal** file manager (`index.html`, `assets/portal.css`, `portal.js`, `common.js`).
+- `projects/<nama>/` — setiap tool **berdiri sendiri**: `index.html`, `app.js`, `theme.css`, `common.js`, dan `lib/` bila perlu.
+- `projects/_template/` — contoh project baru; disembunyikan dari portal.
 
-## Deploy
-1. Copy your original frontend assets into `public/` (the ZIP you provided did not contain them).
-2. Copy the files/folders to browse into `projects/` (also missing from the ZIP you provided).
-3. Push the project to a Git repository and import it into Vercel.
-4. Set the project root to this folder and deploy.
+## Project & tampilan
+Semua project memakai tampilan lama yang sama, tetapi **file-nya mandiri**: setiap folder punya `theme.css` dan `common.js` sendiri dan tidak mengambil dari `/assets`.
 
-## Important limitation
-This version is read-only on Vercel. It lists and reads files included in the deployment. It does not provide persistent writes, uploads, rename, or delete operations. Serverless local storage is not persistent. Use external object storage or a VPS for persistent file management.
+- Mode gelap mengikuti sistem (`prefers-color-scheme`).
+- Setiap project punya tombol toggle mode malam di header. Catatan Hitung sudah punya tombol tema sendiri (auto → terang → gelap).
+- Tidak ada tombol "kembali ke menu" di dalam project; navigasi dilakukan lewat portal.
 
-## Local run
-`npm install`
-`npm start`
+## Menambah project baru
+Tersedia template di `projects/_template/` (disembunyikan dari portal):
 
-Open `http://localhost:8000/api/health`.
+```bash
+cp -r "projects/_template" "projects/Nama Project"
+```
+
+Lalu:
+1. Ganti `<title>`, judul, dan markup di `index.html`.
+2. Tulis logika di `app.js`.
+3. Biarkan `theme.css` dan `common.js` agar tampilan serta toggle mode malam tetap sama.
+4. Project otomatis muncul di portal selama punya `index.html`.
+
+Project HTML dari luar juga bisa langsung dimasukkan ke `projects/<nama>/`; minimal ada `index.html`. Untuk tampilan dan toggle tema, salin `theme.css` + `common.js` dari template.
+
+## Menjalankan project secara mandiri
+Setiap folder di `projects/` bisa dibuka langsung:
+
+- Buka `projects/<nama>/index.html` di browser, atau
+- Sajikan foldernya dengan static server apa pun, mis.:
+  `python3 -m http.server 8080 --directory "projects/Bulk Barcode"`
+
+Tidak ada dependensi ke `/assets/theme.css` atau file di luar foldernya.
+
+## Jalankan portal lokal
+```bash
+npm install
+npm start
+```
+Buka `http://localhost:8000` dan `http://localhost:8000/api/health`.
+
+Jika terminal sudah punya variabel `PORT` lain, tentukan manual:
+
+```bash
+PORT=8000 npm start
+```
+
+## Deploy ke Vercel
+1. Push folder ini ke Git dan import ke Vercel.
+2. Set project root ke folder ini.
+3. Deploy. Portal dan semua project ikut ter-deploy.
+
+## Batasan
+Versi Vercel bersifat **read-only**: hanya daftar dan baca file yang ikut ter-deploy. Tidak ada upload, rename, delete, atau penyimpanan permanen. Untuk file management persisten, gunakan object storage atau VPS.

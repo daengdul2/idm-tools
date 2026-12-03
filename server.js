@@ -9,7 +9,7 @@ const ROOT_DIR = process.cwd();
 const PUBLIC_DIR = path.join(ROOT_DIR, 'public');
 const PROJECTS_DIR = path.join(ROOT_DIR, 'projects');
 
-const HIDDEN = new Set(['node_modules', '.git', '.DS_Store']);
+const HIDDEN = new Set(['node_modules', '.git', '.DS_Store', '_template']);
 const MAX_TEXT_BYTES = 1024 * 1024;
 
 function normalizeRel(input) {
@@ -83,6 +83,26 @@ app.use('/projects', async (req, res, next) => {
 
     const safeTarget = await resolveExistingSafe(relPath);
     if (!safeTarget) return res.status(403).send('Akses ditolak.');
+
+    const stat = await fsp.stat(safeTarget);
+    if (stat.isDirectory()) {
+      // Folder project bisa dibuka langsung: /projects/<nama>/ -> index.html.
+      // Redirect dulu agar path relatif (theme.css, app.js) tetap valid.
+      if (!req.path.endsWith('/')) {
+        const [pathname, query] = req.originalUrl.split('?');
+        return res.redirect(301, pathname.replace(/\/?$/, '/') + (query ? `?${query}` : ''));
+      }
+
+      const indexTarget = await resolveExistingSafe(`${relPath}/index.html`).catch(() => null);
+      if (!indexTarget) return next();
+
+      return res.sendFile(indexTarget, { dotfiles: 'deny' }, (err) => {
+        if (err && !res.headersSent) {
+          if (err.status === 404) return res.status(404).send('File tidak ditemukan.');
+          return next(err);
+        }
+      });
+    }
 
     // Send the resolved path directly; avoid following a symlink after validation.
     return res.sendFile(safeTarget, { dotfiles: 'deny' }, (err) => {

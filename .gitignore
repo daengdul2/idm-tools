@@ -1,0 +1,51 @@
+# ---- Dependensi ----
+node_modules/
+
+# ---- Rahasia & konfigurasi lokal (jangan pernah di-commit) ----
+.env
+.env.*
+!.env.example
+
+# ---- Vercel ----
+.vercel/
+.vercel_build_output/
+
+# ---- Log ----
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ---- Cache & hasil build ----
+.cache/
+.eslintcache
+.npm/
+*.tsbuildinfo
+coverage/
+dist/
+build/
+*.tgz
+
+# ---- File sementara ----
+*.tmp
+*.temp
+*.bak
+*.swp
+*~
+
+# ---- Sistem operasi ----
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# ---- Editor / IDE ----
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+*.code-workspace
+
+# CATATAN: package-lock.json sengaja TIDAK diabaikan, commit agar versi
+# dependensi konsisten antara lokal dan Vercel. File .gitkeep juga dibiarkan.
