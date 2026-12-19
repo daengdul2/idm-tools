@@ -140,22 +140,34 @@ function tambahItem(e) {
 }
 
 function prosesImport() {
-  const kategori = $('importCategory').value.trim() || KATEGORI_DEFAULT;
+  const kategoriDefault = $('importCategory').value.trim() || KATEGORI_DEFAULT;
   let tambah = 0, lewat = 0;
+  let kategoriAktif = '';
 
   $('importText').value.split('\n').forEach((baris) => {
     const teks = baris.trim();
+    if (!teks) return;
+
     const koma = teks.indexOf(',');
-    if (!teks || koma === -1) return;
+
+    // Baris tanpa koma = judul kategori untuk item di bawahnya
+    if (koma === -1) {
+      if (/[A-Za-z]/.test(teks)) {
+        kategoriAktif = teks.replace(/\s+/g, ' ').replace(/:$/, '').trim();
+      }
+      return;
+    }
 
     const plu = teks.slice(0, koma).trim();
     const sisa = teks.slice(koma + 1).trim();
+    if (!plu || !sisa) return;
+
     const m = sisa.match(/(.*?)\s+(\d+)$/);   // angka di akhir = stok sistem
     if (cari(plu)) { lewat++; return; }
     products.push({
       plu,
       name: m ? m[1].trim() : sisa,
-      category: kategori,
+      category: kategoriAktif || kategoriDefault,
       systemStock: m ? parseInt(m[2], 10) : 0,
       physicalStock: null,
     });
@@ -218,6 +230,37 @@ function buatBap() {
   bukaModal('bapModal');
 }
 
+/* ---------- Laporan simple (teks WhatsApp) ---------- */
+function buatLaporanSimple() {
+  const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  const beda = products.filter((p) => sudahDihitung(p) && selisih(p) !== 0);
+  const baris = ['*HASIL SO*', tanggal, ''];
+
+  if (!beda.length) {
+    baris.push('Tidak ada selisih.');
+  } else {
+    const grup = new Map();
+    beda.forEach((p) => {
+      const kategori = (p.category || '').trim() || storeName.trim() || KATEGORI_DEFAULT;
+      if (!grup.has(kategori)) grup.set(kategori, []);
+      grup.get(kategori).push(p);
+    });
+
+    grup.forEach((items, kategori) => {
+      baris.push(`*${kategori.toUpperCase()}*`);
+      items.forEach((p) => {
+        const d = selisih(p);
+        baris.push(`${d < 0 ? `(-${Math.abs(d)})` : `(+${d})`}${p.name.toUpperCase()}`);
+      });
+      baris.push('');
+    });
+    baris.pop();
+  }
+
+  $('simpleContent').textContent = baris.join('\n');
+  bukaModal('simpleModal');
+}
+
 /* ---------- Init ---------- */
 function tampilkanNamaToko() {
   $('storeLabel').textContent = storeName || 'Pencatatan stok fisik seluruh item';
@@ -258,6 +301,11 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('btnCsv').onclick = unduhCsv;
   $('btnBap').onclick = buatBap;
+  $('btnSimpleReport').onclick = buatLaporanSimple;
+  $('btnCopySimple').onclick = async () => {
+    const ok = await salinTeks($('simpleContent').textContent);
+    tampilkanToast(ok ? 'Laporan berhasil disalin!' : 'Gagal menyalin', !ok);
+  };
   $('btnCopyBap').onclick = async () => {
     const ok = await salinTeks($('bapContent').textContent);
     tampilkanToast(ok ? 'Teks berhasil disalin ke clipboard!' : 'Gagal menyalin', !ok);
@@ -270,6 +318,13 @@ document.addEventListener('DOMContentLoaded', () => {
     localStorage.setItem(KUNCI_TOKO, storeName);
     tampilkanNamaToko();
     tampilkanToast(storeName ? 'Nama toko disimpan' : 'Nama toko dikosongkan');
+  };
+  $('btnDeleteAll').onclick = () => {
+    if (!products.length) return tampilkanToast('Belum ada item untuk dihapus.', true);
+    if (!confirm('Apakah Anda yakin ingin menghapus SEMUA item dari daftar opname? Tindakan ini tidak dapat dibatalkan.')) return;
+    products = [];
+    simpanDanRender();
+    tampilkanToast('Semua item berhasil dihapus');
   };
   $('btnResetAll').onclick = () => {
     if (!confirm('Apakah Anda yakin ingin mengosongkan semua data hitungan fisik? (Nilai stok fisik akan kembali kosong)')) return;
