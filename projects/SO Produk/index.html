@@ -7,6 +7,7 @@
   <link rel="stylesheet" href="theme.css">
   <script src="common.js"></script>
   <style>
+  .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; }
   /* ---- Pembatas kategori ---- */
   tr.cat-row td { padding: 0; border-top: 2px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface-alt); }
   .cat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; }
@@ -52,7 +53,9 @@
     tr.item-row:hover { background: var(--surface); }
     tr.item-row td { border: 0; padding: 0; min-width: 0; }
     tr.item-row td:nth-child(1) { grid-column: 1 / -1; padding-right: 44px; }
-    tr.item-row td:nth-child(6) { position: absolute; top: 8px; right: 8px; width: auto; }
+    tr.item-row td:nth-child(6) { grid-column: 1 / -1; }
+    .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .row-actions .btn { flex: 1; }
 
     tr.item-row td:nth-child(2)::before,
     tr.item-row td:nth-child(3)::before {
@@ -162,10 +165,10 @@
     </div>
   </div>
 
-  <!-- Modal: Tambah item -->
+  <!-- Modal: Tambah / Edit item -->
   <div id="addModal" class="modal hidden">
     <form class="modal-box" id="addForm">
-      <div class="modal-head"><h3>Tambah Item Baru</h3><button type="button" class="btn btn-ghost btn-icon" data-tutup="addModal" aria-label="Tutup" data-ikon="x"></button></div>
+      <div class="modal-head"><h3 id="itemModalTitle">Tambah Item Baru</h3><button type="button" class="btn btn-ghost btn-icon" data-tutup="addModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
         <div class="field"><label for="newPlu">PLU produk</label><input type="text" id="newPlu" placeholder="Contoh: 8999999012345" required></div>
         <div class="field"><label for="newName">Nama item</label><input type="text" id="newName" placeholder="Contoh: Susu UHT Coklat 1L" required></div>
@@ -174,7 +177,7 @@
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-ghost" data-tutup="addModal">Batal</button>
-        <button type="submit" class="btn">Simpan Item</button>
+        <button type="submit" class="btn" id="btnSaveItem">Simpan Item</button>
       </div>
     </form>
   </div>

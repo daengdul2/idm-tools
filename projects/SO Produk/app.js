@@ -88,7 +88,10 @@ function renderTabel() {
         <td class="num">${stepper(p.plu, 'fisik', sudahDihitung(p) ? Number(p.physicalStock) : '', '0')}</td>
         <td class="num">${b.selisih}</td>
         <td class="num">${b.status}</td>
-        <td class="num"><button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">${ikon('trash', 15)}</button></td>
+        <td class="num"><div class="row-actions">
+          <button class="btn btn-ghost btn-sm" data-aksi="edit" data-plu="${escapeHtml(p.plu)}" title="Edit item">${ikon('pencil', 15)}</button>
+          <button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">${ikon('trash', 15)}</button>
+        </div></td>
       </tr>`;
     }).join('');
   });
@@ -111,6 +114,7 @@ function aksiTabel(e) {
 
   if (aksi === 'tambah') ubahStok(plu, jenis, (n) => n + 1);
   else if (aksi === 'kurang') ubahStok(plu, jenis, (n) => n - 1);
+  else if (aksi === 'edit') bukaModalEdit(plu);
   else if (aksi === 'hapus') {
     if (!confirm(`Apakah Anda yakin ingin menghapus item PLU ${plu} dari daftar?`)) return;
     products = products.filter((p) => p.plu !== plu);
@@ -131,22 +135,72 @@ function inputTabel(e) {
 
 /* ---------- Modal ---------- */
 const bukaModal = (id) => $(id).classList.remove('hidden');
-const tutupModal = (id) => $(id).classList.add('hidden');
+const tutupModal = (id) => {
+  $(id).classList.add('hidden');
+  if (id === 'addModal') {
+    editPlu = null;
+    $('addForm').reset();
+    $('newCategory').value = 'Umum';
+    $('newPlu').disabled = false;
+  }
+};
+
+let editPlu = null;
+
+function bukaModalTambah() {
+  editPlu = null;
+  $('itemModalTitle').textContent = 'Tambah Item Baru';
+  $('btnSaveItem').textContent = 'Simpan Item';
+  $('addForm').reset();
+  $('newCategory').value = 'Umum';
+  $('newPlu').disabled = false;
+  bukaModal('addModal');
+}
+
+function bukaModalEdit(plu) {
+  const p = cari(plu);
+  if (!p) return tampilkanToast('Item tidak ditemukan.', true);
+  editPlu = plu;
+  $('itemModalTitle').textContent = 'Edit Item';
+  $('btnSaveItem').textContent = 'Simpan Perubahan';
+  $('newPlu').value = p.plu;
+  $('newName').value = p.name;
+  $('newCategory').value = p.category || KATEGORI_DEFAULT;
+  $('newStock').value = Math.max(0, Number(p.systemStock) || 0);
+  $('newPlu').disabled = false;
+  bukaModal('addModal');
+}
 
 function tambahItem(e) {
   e.preventDefault();
   const plu = $('newPlu').value.trim();
+  const name = $('newName').value.trim();
+  const category = $('newCategory').value.trim() || KATEGORI_DEFAULT;
+  const stock = Math.max(0, parseInt($('newStock').value, 10) || 0);
+  if (!plu || !name) return;
+
+  if (editPlu) {
+    const p = cari(editPlu);
+    if (!p) return tampilkanToast('Item tidak ditemukan.', true);
+    if (plu !== editPlu && cari(plu)) return tampilkanToast('PLU sudah ada dalam daftar.', true);
+    p.plu = plu;
+    p.name = name;
+    p.category = category;
+    p.systemStock = stock;
+    simpanDanRender();
+    editPlu = null;
+    $('addForm').reset();
+    $('newCategory').value = 'Umum';
+    tutupModal('addModal');
+    tampilkanToast('Item berhasil diperbarui');
+    return;
+  }
+
   if (cari(plu)) return tampilkanToast('PLU sudah ada dalam daftar opname!', true);
-  products.unshift({
-    plu,
-    name: $('newName').value.trim(),
-    category: $('newCategory').value.trim() || KATEGORI_DEFAULT,
-    systemStock: parseInt($('newStock').value, 10) || 0,
-    physicalStock: null,
-  });
+  products.unshift({ plu, name, category, systemStock: stock, physicalStock: null });
   simpanDanRender();
   $('addForm').reset();
-  $('newCategory').value = KATEGORI_DEFAULT;
+  $('newCategory').value = 'Umum';
   tutupModal('addModal');
   tampilkanToast('Item berhasil ditambahkan');
 }
@@ -348,12 +402,12 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTabel();
   });
 
-  $('btnAdd').onclick = () => bukaModal('addModal');
+  $('btnAdd').onclick = bukaModalTambah;
   $('btnImport').onclick = () => bukaModal('importModal');
   $('addForm').addEventListener('submit', tambahItem);
   $('btnProsesImport').onclick = prosesImport;
   document.querySelectorAll('[data-tutup]').forEach((b) => b.addEventListener('click', () => tutupModal(b.dataset.tutup)));
-  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) m.classList.add('hidden'); }));
+  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('click', (e) => { if (e.target === m) tutupModal(m.id); }));
 
   $('btnExport').onclick = () => $('exportMenu').classList.toggle('hidden');
   document.addEventListener('click', (e) => {
