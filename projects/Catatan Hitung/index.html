@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Catatan Hitung</title>
 <link rel="stylesheet" href="theme.css">
+<script src="common.js"></script>
 <style>
 /* ---- Catatan Hitung: memakai token tema di atas ---- */
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -78,9 +79,9 @@ footer{padding:8px 14px;border-top:1px solid var(--border);font-size:.78rem;colo
 <div id="app">
  <aside id="side"><button id='new'>+ Catatan baru</button><input id='q' type='search' placeholder='Cari catatan…' autocomplete='off'><ul id='list'></ul><button id='bk'>Cadangan (ekspor/impor)</button></aside>
  <main>
-  <header><button id="menu" aria-label="Daftar catatan">☰</button><span id="title">Catatan</span><button id='mm' title='Mode catatan: angka tunggal tidak dihitung. Tekan untuk mode Matematika.' aria-label='Mode hitung' aria-pressed='false'>Aa</button><button id='un' title='Urungkan (Ctrl+Z)' aria-label='Urungkan' disabled>↶</button><button id='re' title='Ulangi (Ctrl+Y)' aria-label='Ulangi' disabled>↷</button><button id='fo' title='Format angka'>⚙</button><button id='th' title='Ganti tema'>🌓</button><button id='ca' title='Salin semua hasil'>📋</button><button id="cp" style="display:none">Salin & coba</button><button id="del">Hapus</button></header>
+  <header><button id="menu" aria-label="Daftar catatan" data-ikon="menu"></button><span id="title">Catatan</span><button id='mm' title='Mode catatan: angka tunggal tidak dihitung. Tekan untuk mode Matematika.' aria-label='Mode hitung' aria-pressed='false'>Aa</button><button id='un' title='Urungkan (Ctrl+Z)' aria-label='Urungkan' data-ikon='undo' disabled></button><button id='re' title='Ulangi (Ctrl+Y)' aria-label='Ulangi' data-ikon='redo' disabled></button><button id='fo' title='Format angka' data-ikon='settings'></button><button id='th' title='Ganti tema' data-ikon='contrast'></button><button id='ca' title='Salin semua hasil' data-ikon='clipboard'></button><button id="cp" style="display:none">Salin & coba</button><button id="del">Hapus</button></header>
   <div id="scroll"><div id="pad"><textarea id="ta" wrap="soft" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Ketik, mis. 2+2"></textarea><div id="res" aria-live="polite"></div><div id="mir"></div></div></div>
-  <footer>Contoh lengkap ada di 📖 Panduan (menu ☰) · + − * / ^ % · 20% of 500 · 100 + 10% · sqrt(16) · pi · harga = 5000 · sum / average(avg) / count / ans · baris diawali # = komentar · ketuk hasil untuk menyalin</footer>
+  <footer>Contoh lengkap ada di Panduan (menu daftar catatan) · + − * / ^ % · 20% of 500 · 100 + 10% · sqrt(16) · pi · harga = 5000 · sum / average(avg) / count / ans · baris diawali # = komentar · ketuk hasil untuk menyalin</footer>
  </main>
 </div>
 <div id='fm' hidden><div id='fb'><b>Format angka</b><label>Tampilan<select id='fmode'><option value='auto'>Otomatis</option><option value='int'>Bulat (integer)</option><option value='fixed'>Desimal tetap (float)</option><option value='sci'>Ilmiah (1,23e+4)</option></select></label><label>Jumlah desimal<input id='fdec' type='number' min='0' max='10'></label><label>Pemisah ribuan (1.000 / 1000)<input id='fsep' type='checkbox'></label><label>Gaya<select id='fstyle'><option value='id'>Indonesia (1.000,5)</option><option value='en'>Internasional (1,000.5)</option></select></label><p id='fprev'></p><button id='fx'>Selesai</button></div></div>
@@ -375,7 +376,7 @@ var HELP={id:'help',ro:true,text:[
 'rp(1500000 + 10%)',
 '',
 '# 10. FORMAT TAMPILAN',
-'# Tombol ⚙: format angka global (desimal, pemisah ribuan, gaya).',
+'# Tombol format angka: pengaturan global (desimal, pemisah ribuan, gaya).',
 '# Format per baris: tambahkan | di akhir.',
 '2/3 | f2',
 '1234567 | int',
@@ -384,7 +385,7 @@ var HELP={id:'help',ro:true,text:[
 '12 * 3 | pcs',
 '',
 '# 11. KELOLA CATATAN',
-'# Menu ☰: buat/pindah/cari catatan.',
+'# Menu daftar catatan: buat/pindah/cari catatan.',
 '# Cadangan: ekspor/impor JSON.',
 '# Clipboard: salin semua hasil.',
 '# Undo/Redo: Ctrl+Z / Ctrl+Y (riwayat hilang saat reload).',
@@ -404,7 +405,7 @@ function titleOf(n){
 }
 function renderList(){
  var ul=$('list');ul.innerHTML='';
- var h=document.createElement('li');h.textContent='📖 Panduan';if(cur==='help')h.className='on';h.onclick=function(){cur='help';save();show();$('side').classList.remove('open')};if(!QS)ul.appendChild(h);
+ var h=document.createElement('li');h.innerHTML=ikon('book-open',15)+' Panduan';if(cur==='help')h.className='on';h.onclick=function(){cur='help';save();show();$('side').classList.remove('open')};if(!QS)ul.appendChild(h);
  notes.filter(function(n){return !QS||n.text.toLowerCase().indexOf(QS)>-1}).forEach(function(n){
   var li=document.createElement('li');
   li.textContent=(isMath(n)?'123 · ':'')+titleOf(n);if(n.id===cur)li.className='on';
@@ -412,7 +413,7 @@ function renderList(){
   ul.appendChild(li);
  });
  var n=note();
- $('title').textContent=cur==='help'?'📖 Panduan · hanya baca':(titleOf(n)+(isMath(n)?' · 123':''));
+ $('title').textContent=cur==='help'?'Panduan · hanya baca':(titleOf(n)+(isMath(n)?' · 123':''));
 }
 function renderRes(){
  var n=note(),out=calc(n.text,isMath(n)),lines=n.text.split('\n').length;
@@ -472,10 +473,10 @@ $('del').onclick=function(){
 $('cp').onclick=function(){var n={id:Date.now(),text:HELP.text};notes.unshift(n);cur=n.id;save();show();ta.focus()};
 $('menu').onclick=function(){$('side').classList.toggle('open')};
 $('q').addEventListener('input',function(){QS=this.value.trim().toLowerCase();renderList()});
-$('ca').onclick=function(){var a=[];LO.forEach(function(o,i){if(o)a.push(LL[i].trim()+' = '+o.t)});if(!a.length)return;copyTxt(a.join('\n'));var b=$('ca');b.textContent='✓';setTimeout(function(){b.textContent='📋'},800)};
-var TK='catatan-tema',TL=['auto','light','dark'],TI={auto:'🌓',light:'☀️',dark:'🌙'},th='auto';
+$('ca').onclick=function(){var a=[];LO.forEach(function(o,i){if(o)a.push(LL[i].trim()+' = '+o.t)});if(!a.length)return;copyTxt(a.join('\n'));var b=$('ca');b.innerHTML=ikon('check',16);setTimeout(function(){b.innerHTML=ikon('clipboard',16)},800)};
+var TK='catatan-tema',TL=['auto','light','dark'],TI={auto:'contrast',light:'sun',dark:'moon'},th='auto';
 try{th=localStorage.getItem(TK)||'auto'}catch(e){}
-function applyTh(){var r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('th').textContent=TI[th]||TI.auto}
+function applyTh(){var r=document.documentElement;if(th==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',th);$('th').innerHTML=ikon(TI[th]||TI.auto,16)}
 $('th').onclick=function(){th=TL[(TL.indexOf(th)+1)%3];try{localStorage.setItem(TK,th)}catch(e){}applyTh()};
 applyTh();
 var fm=$('fm');

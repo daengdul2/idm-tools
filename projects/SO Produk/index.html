@@ -78,10 +78,10 @@
   <div class="page-xl">
     <div class="app-nav">
       <div class="toolbar">
-        <button class="btn btn-ghost btn-sm" id="btnStoreName">🏪 Nama Toko</button>
-        <button class="btn btn-ghost btn-sm" id="btnResetAll" title="Mengosongkan stok fisik (hasil opname) saja">↺ Reset Fisik</button>
-        <button class="btn btn-ghost btn-sm" id="btnResetFull" title="Mengosongkan stok sistem dan stok fisik, item tetap ada">↺ Reset Sistem &amp; Fisik</button>
-        <button type="button" id="themeToggle" class="btn btn-ghost btn-icon" title="Mode gelap" aria-label="Ganti mode terang/gelap">🌙</button>
+        <button class="btn btn-ghost btn-sm" id="btnStoreName" data-ikon="store">Nama Toko</button>
+        <button class="btn btn-ghost btn-sm" id="btnResetAll" title="Mengosongkan stok fisik (hasil opname) saja" data-ikon="reset">Reset Fisik</button>
+        <button class="btn btn-ghost btn-sm" id="btnResetFull" title="Mengosongkan stok sistem dan stok fisik, item tetap ada" data-ikon="reset">Reset Sistem &amp; Fisik</button>
+        <button type="button" id="themeToggle" class="btn btn-ghost btn-icon" title="Mode gelap" aria-label="Ganti mode terang/gelap"></button>
       </div>
     </div>
 
@@ -105,7 +105,7 @@
       </div>
       <button class="btn btn-success btn-sm" id="btnImport">Import Massal</button>
       <button class="btn btn-sm" id="btnAdd">+ Tambah Item</button>
-      <button class="btn btn-ghost btn-sm" id="btnSimpleReport">📋 Laporan Simple</button>
+      <button class="btn btn-ghost btn-sm" id="btnSimpleReport" data-ikon="clipboard">Laporan Simple</button>
       <div class="dropdown">
         <button class="btn btn-ghost btn-sm" id="btnExport">Ekspor / BAP ▾</button>
         <div class="dropdown-menu hidden" id="exportMenu">
@@ -114,7 +114,7 @@
           <button id="btnBackup">Backup Data Item</button>
         </div>
       </div>
-      <button class="btn btn-ghost btn-sm text-bad" id="btnDeleteAll">🗑 Hapus Semua Item</button>
+      <button class="btn btn-ghost btn-sm text-bad" id="btnDeleteAll" data-ikon="trash">Hapus Semua Item</button>
     </div>
 
     <div class="table-wrap" style="background:var(--surface)">
@@ -136,7 +136,7 @@
   <!-- Modal: Import massal -->
   <div id="importModal" class="modal hidden">
     <div class="modal-box">
-      <div class="modal-head"><h3>Import Data Massal</h3><button class="btn btn-ghost btn-icon" data-tutup="importModal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h3>Import Data Massal</h3><button class="btn btn-ghost btn-icon" data-tutup="importModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
         <div class="hint">
           Tulis <strong>baris kategori</strong> (tanpa koma), lalu item di bawahnya:
@@ -165,7 +165,7 @@
   <!-- Modal: Tambah item -->
   <div id="addModal" class="modal hidden">
     <form class="modal-box" id="addForm">
-      <div class="modal-head"><h3>Tambah Item Baru</h3><button type="button" class="btn btn-ghost btn-icon" data-tutup="addModal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h3>Tambah Item Baru</h3><button type="button" class="btn btn-ghost btn-icon" data-tutup="addModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
         <div class="field"><label for="newPlu">PLU produk</label><input type="text" id="newPlu" placeholder="Contoh: 8999999012345" required></div>
         <div class="field"><label for="newName">Nama item</label><input type="text" id="newName" placeholder="Contoh: Susu UHT Coklat 1L" required></div>
@@ -182,7 +182,7 @@
   <!-- Modal: Laporan simple -->
   <div id="simpleModal" class="modal hidden">
     <div class="modal-box">
-      <div class="modal-head"><h3>Laporan Simple SO</h3><button class="btn btn-ghost btn-icon" data-tutup="simpleModal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h3>Laporan Simple SO</h3><button class="btn btn-ghost btn-icon" data-tutup="simpleModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body"><pre id="simpleContent" class="output-pre"></pre></div>
       <div class="modal-foot"><button class="btn btn-success" id="btnCopySimple">Salin Laporan</button></div>
     </div>
@@ -191,7 +191,7 @@
   <!-- Modal: BAP -->
   <div id="bapModal" class="modal hidden">
     <div class="modal-box modal-lg">
-      <div class="modal-head"><h3>Berita Acara Stok Opname (BAP)</h3><button class="btn btn-ghost btn-icon" data-tutup="bapModal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h3>Berita Acara Stok Opname (BAP)</h3><button class="btn btn-ghost btn-icon" data-tutup="bapModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body"><pre id="bapContent" class="output-pre" style="font-size:.78rem"></pre></div>
       <div class="modal-foot"><button class="btn" id="btnCopyBap">Salin Teks BAP</button></div>
     </div>
@@ -200,7 +200,7 @@
   <!-- Modal: Backup data item -->
   <div id="backupModal" class="modal hidden">
     <div class="modal-box modal-lg">
-      <div class="modal-head"><h3>Backup Data Item</h3><button class="btn btn-ghost btn-icon" data-tutup="backupModal" aria-label="Tutup">✕</button></div>
+      <div class="modal-head"><h3>Backup Data Item</h3><button class="btn btn-ghost btn-icon" data-tutup="backupModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
         <div class="hint">Format per kategori: <code>NAMA KATEGORI</code>, lalu <code>PLU, Nama Item</code>. Teks ini bisa langsung ditempel lagi ke <strong>Import Massal</strong>.</div>
         <pre id="backupContent" class="output-pre"></pre>

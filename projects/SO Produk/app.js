@@ -88,7 +88,7 @@ function renderTabel() {
         <td class="num">${stepper(p.plu, 'fisik', sudahDihitung(p) ? Number(p.physicalStock) : '', '0')}</td>
         <td class="num">${b.selisih}</td>
         <td class="num">${b.status}</td>
-        <td class="num"><button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">🗑</button></td>
+        <td class="num"><button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">${ikon('trash', 15)}</button></td>
       </tr>`;
     }).join('');
   });
