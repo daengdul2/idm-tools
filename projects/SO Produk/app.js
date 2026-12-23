@@ -66,21 +66,33 @@ function renderTabel() {
     return true;
   });
 
+  const grup = new Map();
+  daftar.forEach((p) => {
+    const kat = (p.category || '').trim() || KATEGORI_DEFAULT;
+    if (!grup.has(kat)) grup.set(kat, []);
+    grup.get(kat).push(p);
+  });
+
   $('emptyState').classList.toggle('hidden', daftar.length > 0);
-  $('tableBody').innerHTML = daftar.map((p) => {
-    const b = lencana(p);
-    return `<tr>
-      <td>
-        <div class="cell-title">${escapeHtml(p.name)}</div>
-        <div class="cell-sub"><span>PLU: <b class="mono">${escapeHtml(p.plu)}</b></span><span class="badge badge-warn">${escapeHtml(p.category || KATEGORI_DEFAULT)}</span></div>
-      </td>
-      <td class="num">${stepper(p.plu, 'sistem', p.systemStock)}</td>
-      <td class="num">${stepper(p.plu, 'fisik', sudahDihitung(p) ? Number(p.physicalStock) : '', '0')}</td>
-      <td class="num">${b.selisih}</td>
-      <td class="num">${b.status}</td>
-      <td class="num"><button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">🗑</button></td>
-    </tr>`;
-  }).join('');
+  let html = '';
+  grup.forEach((items, kat) => {
+    html += `<tr class="cat-row"><td colspan="6"><div class="cat-head"><b>${escapeHtml(kat)}</b><span>${items.length} item</span></div></td></tr>`;
+    html += items.map((p) => {
+      const b = lencana(p);
+      return `<tr class="item-row">
+        <td>
+          <div class="cell-title">${escapeHtml(p.name)}</div>
+          <div class="cell-sub"><span>PLU: <b class="mono">${escapeHtml(p.plu)}</b></span><span class="badge badge-warn">${escapeHtml(p.category || KATEGORI_DEFAULT)}</span></div>
+        </td>
+        <td class="num">${stepper(p.plu, 'sistem', p.systemStock)}</td>
+        <td class="num">${stepper(p.plu, 'fisik', sudahDihitung(p) ? Number(p.physicalStock) : '', '0')}</td>
+        <td class="num">${b.selisih}</td>
+        <td class="num">${b.status}</td>
+        <td class="num"><button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">🗑</button></td>
+      </tr>`;
+    }).join('');
+  });
+  $('tableBody').innerHTML = html;
 }
 
 /* ---------- Aksi pada baris tabel ---------- */
@@ -162,14 +174,28 @@ function prosesImport() {
     const sisa = teks.slice(koma + 1).trim();
     if (!plu || !sisa) return;
 
-    const m = sisa.match(/(.*?)\s+(\d+)$/);   // angka di akhir = stok sistem
+    // Format baru: "PLU, Nama StokSistem/StokFisik"
+    const mPasang = sisa.match(/^(.*?)\s+(\d+)\s*\/\s*(\d+)\s*$/);
+    // Format lama: "PLU, Nama [StokSistem]"
+    const mTunggal = sisa.match(/^(.*?)\s+(\d+)\s*$/);
+
+    let name = sisa, systemStock = 0, physicalStock = null;
+    if (mPasang && mPasang[1].trim()) {
+      name = mPasang[1].trim();
+      systemStock = parseInt(mPasang[2], 10);
+      physicalStock = parseInt(mPasang[3], 10);
+    } else if (mTunggal && mTunggal[1].trim()) {
+      name = mTunggal[1].trim();
+      systemStock = parseInt(mTunggal[2], 10);
+    }
+
     if (cari(plu)) { lewat++; return; }
     products.push({
       plu,
-      name: m ? m[1].trim() : sisa,
+      name,
       category: kategoriAktif || kategoriDefault,
-      systemStock: m ? parseInt(m[2], 10) : 0,
-      physicalStock: null,
+      systemStock,
+      physicalStock,
     });
     tambah++;
   });
@@ -261,6 +287,40 @@ function buatLaporanSimple() {
   bukaModal('simpleModal');
 }
 
+/* ---------- Backup data item (per kategori) ---------- */
+function kumpulkanPerKategori() {
+  const grup = new Map();
+  products.forEach((p) => {
+    const kat = (p.category || '').trim() || KATEGORI_DEFAULT;
+    if (!grup.has(kat)) grup.set(kat, []);
+    grup.get(kat).push(p);
+  });
+  return grup;
+}
+
+function teksBackupItem() {
+  const blok = [];
+  kumpulkanPerKategori().forEach((items, kat) => {
+    blok.push([kat, ...items.map((p) => `${p.plu}, ${p.name}`)].join('\n'));
+  });
+  return blok.join('\n\n');
+}
+
+function buatBackupItem() {
+  $('exportMenu').classList.add('hidden');
+  if (!products.length) return tampilkanToast('Belum ada item untuk di-backup.', true);
+  $('backupContent').textContent = teksBackupItem();
+  bukaModal('backupModal');
+}
+
+function unduhBackupItem() {
+  const teks = teksBackupItem();
+  if (!teks) return tampilkanToast('Belum ada item untuk di-backup.', true);
+  const slug = storeName ? storeName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_|_$/g, '') + '_' : '';
+  unduhBlob(new Blob(['\uFEFF' + teks], { type: 'text/plain;charset=utf-8' }), `Backup_Item_${slug}${new Date().toISOString().slice(0, 10)}.txt`);
+  tampilkanToast('Backup item berhasil diunduh');
+}
+
 /* ---------- Init ---------- */
 function tampilkanNamaToko() {
   $('storeLabel').textContent = storeName || 'Pencatatan stok fisik seluruh item';
@@ -301,6 +361,12 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   $('btnCsv').onclick = unduhCsv;
   $('btnBap').onclick = buatBap;
+  $('btnBackup').onclick = buatBackupItem;
+  $('btnCopyBackup').onclick = async () => {
+    const ok = await salinTeks($('backupContent').textContent);
+    tampilkanToast(ok ? 'Backup berhasil disalin!' : 'Gagal menyalin', !ok);
+  };
+  $('btnDownloadBackup').onclick = unduhBackupItem;
   $('btnSimpleReport').onclick = buatLaporanSimple;
   $('btnCopySimple').onclick = async () => {
     const ok = await salinTeks($('simpleContent').textContent);
@@ -327,9 +393,15 @@ document.addEventListener('DOMContentLoaded', () => {
     tampilkanToast('Semua item berhasil dihapus');
   };
   $('btnResetAll').onclick = () => {
-    if (!confirm('Apakah Anda yakin ingin mengosongkan semua data hitungan fisik? (Nilai stok fisik akan kembali kosong)')) return;
+    if (!confirm('Apakah Anda yakin ingin mengosongkan STOK FISIK (hasil opname) saja? Stok sistem tetap dipertahankan.')) return;
     products.forEach((p) => { p.physicalStock = null; });
     simpanDanRender();
-    tampilkanToast('Data stok opname berhasil direset');
+    tampilkanToast('Stok fisik berhasil direset');
+  };
+  $('btnResetFull').onclick = () => {
+    if (!confirm('Apakah Anda yakin ingin mengosongkan STOK SISTEM dan STOK FISIK semua item? Item tetap ada dalam daftar.')) return;
+    products.forEach((p) => { p.systemStock = 0; p.physicalStock = null; });
+    simpanDanRender();
+    tampilkanToast('Stok sistem & fisik berhasil direset');
   };
 });
