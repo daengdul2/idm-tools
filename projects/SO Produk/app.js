@@ -76,7 +76,9 @@ function renderTabel() {
   $('emptyState').classList.toggle('hidden', daftar.length > 0);
   let html = '';
   grup.forEach((items, kat) => {
-    html += `<tr class="cat-row"><td colspan="6"><div class="cat-head"><b>${escapeHtml(kat)}</b><span>${items.length} item</span></div></td></tr>`;
+    const totalSistem = items.reduce((acc, p) => acc + (Number(p.systemStock) || 0), 0);
+    const totalFisik = items.reduce((acc, p) => acc + (sudahDihitung(p) ? Number(p.physicalStock) || 0 : 0), 0);
+    html += `<tr class="cat-row"><td colspan="6"><div class="cat-head"><b>${escapeHtml(kat)}</b><span class="cat-meta">${items.length} item &middot; Sistem ${totalSistem} &middot; Fisik ${totalFisik}</span></div></td></tr>`;
     html += items.map((p) => {
       const b = lencana(p);
       return `<tr class="item-row">
@@ -230,8 +232,8 @@ function prosesImport() {
     const sisa = teks.slice(koma + 1).trim();
     if (!plu || !sisa) return;
 
-    // Format baru: "PLU, Nama StokSistem/StokFisik"
-    const mPasang = sisa.match(/^(.*?)\s+(\d+)\s*\/\s*(\d+)\s*$/);
+    // Format baru: "PLU, Nama StokSistem/StokFisik" (fisik boleh kosong)
+    const mPasang = sisa.match(/^(.*?)\s+(\d+)\s*\/\s*(\d*)\s*$/);
     // Format lama: "PLU, Nama [StokSistem]"
     const mTunggal = sisa.match(/^(.*?)\s+(\d+)\s*$/);
 
@@ -239,7 +241,7 @@ function prosesImport() {
     if (mPasang && mPasang[1].trim()) {
       name = mPasang[1].trim();
       systemStock = parseInt(mPasang[2], 10);
-      physicalStock = parseInt(mPasang[3], 10);
+      physicalStock = mPasang[3] === '' ? null : parseInt(mPasang[3], 10);
     } else if (mTunggal && mTunggal[1].trim()) {
       name = mTunggal[1].trim();
       systemStock = parseInt(mTunggal[2], 10);

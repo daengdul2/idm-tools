@@ -10,9 +10,10 @@
   .row-actions { display: inline-flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
   /* ---- Pembatas kategori ---- */
   tr.cat-row td { padding: 0; border-top: 2px solid var(--border); border-bottom: 1px solid var(--border); background: var(--surface-alt); }
-  .cat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; }
+  .cat-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 12px; flex-wrap: wrap; }
   .cat-head b { font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primary-text); }
-  .cat-head span { font-size: .72rem; color: var(--text-muted); font-weight: 600; }
+  .cat-head span, .cat-head .cat-meta { font-size: .72rem; color: var(--text-muted); font-weight: 600; }
+  .cat-meta { margin-left: auto; text-align: right; }
 
   /* ---- Tampilan Android / layar sempit: tabel menjadi kartu per item ---- */
   @media (max-width: 720px) {
