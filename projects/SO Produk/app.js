@@ -89,6 +89,7 @@ function renderTabel() {
         <td class="num">${b.selisih}</td>
         <td class="num">${b.status}</td>
         <td class="num"><div class="row-actions">
+          <button class="btn btn-ghost btn-sm" data-aksi="barcode" data-plu="${escapeHtml(p.plu)}" title="Lihat barcode">${ikon('barcode', 15)}</button>
           <button class="btn btn-ghost btn-sm" data-aksi="edit" data-plu="${escapeHtml(p.plu)}" title="Edit item">${ikon('pencil', 15)}</button>
           <button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">${ikon('trash', 15)}</button>
         </div></td>
@@ -115,6 +116,7 @@ function aksiTabel(e) {
   if (aksi === 'tambah') ubahStok(plu, jenis, (n) => n + 1);
   else if (aksi === 'kurang') ubahStok(plu, jenis, (n) => n - 1);
   else if (aksi === 'edit') bukaModalEdit(plu);
+  else if (aksi === 'barcode') tampilkanBarcode(plu);
   else if (aksi === 'hapus') {
     if (!confirm(`Apakah Anda yakin ingin menghapus item PLU ${plu} dari daftar?`)) return;
     products = products.filter((p) => p.plu !== plu);
@@ -375,6 +377,45 @@ function unduhBackupItem() {
   tampilkanToast('Backup item berhasil diunduh');
 }
 
+/* ---------- Barcode per item (berdasarkan PLU) ---------- */
+let barcodePluAktif = '';
+
+function tampilkanBarcode(plu) {
+  const p = cari(plu);
+  if (!p) return tampilkanToast('Item tidak ditemukan.', true);
+  barcodePluAktif = p.plu;
+  $('barcodeModalTitle').textContent = `Barcode — ${p.plu}`;
+  $('barcodeCaption').textContent = `${p.name} (${p.category || KATEGORI_DEFAULT})`;
+  try {
+    JsBarcode($('barcodeSvg'), p.plu, {
+      format: 'CODE128',
+      lineColor: '#000',
+      width: 2,
+      height: 90,
+      displayValue: true,
+      fontSize: 16,
+      margin: 10,
+    });
+  } catch (e) {
+    return tampilkanToast(`Gagal membuat barcode: ${e.message}`, true);
+  }
+  bukaModal('barcodeModal');
+}
+
+async function unduhBarcode() {
+  const svg = $('barcodeSvg');
+  if (!svg || !barcodePluAktif) return;
+  try {
+    const { dataUrl } = await svgKePng(svg, 4);
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `barcode-${barcodePluAktif}.png`;
+    a.click();
+  } catch (e) {
+    tampilkanToast('Gagal menyimpan barcode.', true);
+  }
+}
+
 /* ---------- Init ---------- */
 function tampilkanNamaToko() {
   $('storeLabel').textContent = storeName || 'Pencatatan stok fisik seluruh item';
@@ -421,6 +462,7 @@ document.addEventListener('DOMContentLoaded', () => {
     tampilkanToast(ok ? 'Backup berhasil disalin!' : 'Gagal menyalin', !ok);
   };
   $('btnDownloadBackup').onclick = unduhBackupItem;
+  $('btnDownloadBarcode').onclick = unduhBarcode;
   $('btnSimpleReport').onclick = buatLaporanSimple;
   $('btnCopySimple').onclick = async () => {
     const ok = await salinTeks($('simpleContent').textContent);

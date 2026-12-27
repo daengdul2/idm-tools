@@ -149,11 +149,12 @@ function renderItem(query = '') {
     const namaIkon = item.isDir ? 'folder' : IKON_JENIS[jenis];
     const nama = escapeHtml(item.name);
     const sub = item.isDir ? 'Folder' : `${formatUkuran(item.size)} · ${formatTanggal(item.mtime)}`;
-    const badgeIndex = item.isDir && item.indexUrl ? `<span class="has-index" title="Memiliki file index">${ikon('globe', 14)}</span>` : '';
+    const badge = (ukuran) => item.isDir && item.indexUrl
+      ? `<span class="has-index" title="Memiliki file index">${ikon('globe', ukuran)}</span>` : '';
     const aksi = item.isDir
-      ? `<div class="file-actions">${badgeIndex}<button data-enter class="btn btn-ghost btn-icon" title="Buka folder">${ikon('chevron')}</button></div>`
+      ? `<div class="file-actions">${badge(14)}<button data-enter class="btn btn-ghost btn-icon" title="Buka folder">${ikon('chevron')}</button></div>`
       : `<div class="file-actions"><button data-newtab class="btn btn-ghost btn-icon" title="Buka di tab baru">${ikon('external')}</button></div>`;
-    const ic = `<div class="ic ic-${jenis}">${ikon(namaIkon, tampilan === 'list' ? 16 : 20)}</div>`;
+    const ic = `<div class="ic ic-${jenis}">${ikon(namaIkon, tampilan === 'list' ? 16 : 27)}${tampilan === 'grid' ? badge(11) : ''}</div>`;
 
     if (tampilan === 'list') {
       return `<div class="file" data-i="${i}" tabindex="0">${ic}
@@ -162,7 +163,7 @@ function renderItem(query = '') {
         <span class="file-meta wide">${formatTanggal(item.mtime)}</span>${aksi}</div>`;
     }
     return `<div class="file" data-i="${i}" tabindex="0">${ic}
-      <div class="file-info"><p class="file-name">${nama}</p><p class="file-sub">${sub}</p></div>${aksi}</div>`;
+      <div class="file-info"><p class="file-name">${nama}</p><p class="file-sub">${sub}</p></div></div>`;
   }).join('');
 
   $('fileContainer').innerHTML = `<div class="${tampilan === 'list' ? 'file-list' : 'file-grid'}">${baris}</div>`;

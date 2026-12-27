@@ -299,12 +299,11 @@ td input.left { text-align: left; font-weight: 700; }
 .crumbs svg { color: var(--text-muted); flex-shrink: 0; }
 .count { font-size: .75rem; color: var(--text-muted); white-space: nowrap; }
 
-.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+/* ---------------- Grid launcher: ikon per project ---------------- */
+.file-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px 4px; }
 .file-list { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
 .file { display: flex; align-items: center; gap: 12px; padding: 12px; cursor: pointer; background: var(--surface); }
 .file:hover, .file:focus-visible { background: var(--surface-alt); outline: none; }
-.file-grid .file { border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow); }
-.file-grid .file:hover { border-color: var(--primary); }
 .file-list .file { padding: 8px 14px; border-radius: 0; }
 .file-list .file + .file { border-top: 1px solid var(--border); }
 .file-info { flex: 1; min-width: 0; }
@@ -312,7 +311,77 @@ td input.left { text-align: left; font-weight: 700; }
 .file-sub { margin: 2px 0 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: var(--text-muted); }
 .file-meta { width: 96px; text-align: right; font-size: .75rem; color: var(--text-muted); }
 .file-meta.wide { width: 170px; }
-@media (max-width: 720px) { .file-meta { display: none; } .portal-head .toolbar input[type="search"] { width: 100%; } }
+
+/* Ubah kartu menjadi "ikon aplikasi" seperti launcher Android */
+.file-grid .file {
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 4px;
+  min-width: 0;
+  text-align: center;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-lg);
+  box-shadow: none;
+}
+.file-grid .file:hover, .file-grid .file:focus-visible { background: color-mix(in srgb, var(--primary) 9%, transparent); }
+.file-grid .file-actions { display: none; }
+.file-grid .file-info { width: 100%; flex: 0 1 auto; }
+.file-grid .file-name {
+  white-space: normal;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  font-size: .82rem;
+  min-height: 2.5em;
+}
+.file-grid .file-sub { font-size: .68rem; margin-top: 1px; }
+.file-grid .ic {
+  position: relative;
+  width: 58px; height: 58px;
+  padding: 0;
+  border-radius: 17px;
+  align-items: center; justify-content: center;
+  background: color-mix(in srgb, currentColor 16%, var(--surface));
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .07), inset 0 0 0 1px color-mix(in srgb, currentColor 20%, transparent);
+  transition: transform .12s ease;
+}
+.file-grid .ic svg { width: 27px; height: 27px; }
+.file-grid .file:hover .ic, .file-grid .file:focus-visible .ic { transform: translateY(-2px); }
+.file-grid .ic .has-index {
+  position: absolute; right: -3px; bottom: -3px;
+  display: flex; align-items: center; justify-content: center;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #0284c7; color: #fff;
+  box-shadow: 0 0 0 2px var(--surface);
+}
+.file-grid .ic .has-index svg { width: 12px; height: 12px; }
+
+@media (max-width: 720px) {
+  .portal-head { gap: 10px; margin-bottom: 10px; padding-bottom: 10px; }
+  .brand { gap: 10px; }
+  .brand-icon { padding: 8px; }
+  .brand h1 { font-size: 1.15rem; }
+  .portal-head .toolbar { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .portal-head .toolbar input[type="search"] { width: 100%; grid-column: 1 / -1; }
+  .portal-head .toolbar select { width: 100%; min-width: 0; }
+  .portal-head .toolbar .btn-icon { justify-self: end; }
+  .crumbs-bar { gap: 6px; padding: 6px 8px; flex-wrap: wrap; }
+  .crumbs { order: 2; width: 100%; flex: 1 1 100%; }
+  .count { margin-left: auto; }
+  .file-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 2px; }
+  .file-grid .file { padding: 8px 2px; gap: 6px; }
+  .file-grid .ic { width: 52px; height: 52px; border-radius: 15px; }
+  .file-grid .ic svg { width: 24px; height: 24px; }
+  .file-grid .file-name { font-size: .75rem; min-height: 2.5em; }
+  .file-grid .file-sub { display: none; }
+  .file-meta { display: none; }
+}
+@media (max-width: 320px) {
+  .file-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .ic { display: flex; flex-shrink: 0; padding: 9px; border-radius: var(--radius); color: var(--primary); background: color-mix(in srgb, currentColor 13%, transparent); }
 .ic-image { color: #db2777; } .ic-video, .ic-audio { color: #d97706; } .ic-pdf { color: var(--danger); }
 .ic-web { color: #0284c7; } .ic-code, .ic-text { color: var(--success); } .ic-archive { color: #ea580c; } .ic-other { color: var(--text-muted); }
