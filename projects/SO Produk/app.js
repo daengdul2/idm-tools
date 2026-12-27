@@ -147,18 +147,21 @@ const tutupModal = (id) => {
     $('newCategory').value = 'Umum';
     $('newPlu').disabled = false;
   }
+  if (id === 'scanModal') hentikanScan();
 };
 
 let editPlu = null;
 
-function bukaModalTambah() {
+function bukaModalTambah(pluAwal = '') {
   editPlu = null;
   $('itemModalTitle').textContent = 'Tambah Item Baru';
   $('btnSaveItem').textContent = 'Simpan Item';
   $('addForm').reset();
+  $('newPlu').value = String(pluAwal || '').trim();
   $('newCategory').value = 'Umum';
   $('newPlu').disabled = false;
   bukaModal('addModal');
+  if (pluAwal) setTimeout(() => $('newName').focus(), 50);
 }
 
 function bukaModalEdit(plu) {
@@ -379,6 +382,102 @@ function unduhBackupItem() {
   tampilkanToast('Backup item berhasil diunduh');
 }
 
+/* ---------- Scan barcode untuk tambah/cari item ---------- */
+let scanStream = null;
+let scanTimer = null;
+let scanDetector = null;
+let scanBusy = false;
+let scanLast = '';
+
+function dukunganScan() {
+  return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+}
+
+async function mulaiScan() {
+  if (!dukunganScan()) return tampilkanToast('Browser ini tidak mendukung akses kamera.', true);
+  scanLast = '';
+  $('scanManual').value = '';
+  $('scanStatus').textContent = 'Meminta izin kamera...';
+  bukaModal('scanModal');
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) {
+    $('scanStatus').textContent = 'Kamera tidak bisa diakses. Izinkan kamera atau masukkan PLU manual.';
+    return;
+  }
+  const video = $('scanVideo');
+  video.srcObject = scanStream;
+  try { await video.play(); } catch (e) { /* abaikan */ }
+
+  if ('BarcodeDetector' in window) {
+    try {
+      scanDetector = new BarcodeDetector({ formats: ['code_128', 'ean_13', 'ean_8', 'code_39', 'upc_a', 'upc_e', 'itf', 'qr_code'] });
+      $('scanStatus').textContent = 'Arahkan kamera ke barcode PLU...';
+      loopScanDetector();
+      return;
+    } catch (e) {
+      scanDetector = null;
+    }
+  }
+  $('scanStatus').textContent = 'Pemindai barcode tidak didukung browser ini. Gunakan scanner fisik atau ketik PLU manual lalu tekan Gunakan.';
+}
+
+async function loopScanDetector() {
+  if (!scanStream) return;
+  const video = $('scanVideo');
+  if (scanBusy || video.readyState < 2) {
+    scanTimer = setTimeout(loopScanDetector, 250);
+    return;
+  }
+  scanBusy = true;
+  try {
+    const codes = await scanDetector.detect(video);
+    if (codes && codes.length) {
+      const nilai = String(codes[0].rawValue || '').trim();
+      if (nilai && nilai !== scanLast) {
+        scanLast = nilai;
+        tanganiHasilScan(nilai);
+        scanBusy = false;
+        return;
+      }
+    }
+  } catch (e) { /* frame gagal dibaca, lanjut */ }
+  scanBusy = false;
+  scanTimer = setTimeout(loopScanDetector, 250);
+}
+
+function hentikanScan() {
+  if (scanTimer) { clearTimeout(scanTimer); scanTimer = null; }
+  scanBusy = false;
+  scanDetector = null;
+  scanLast = '';
+  const video = $('scanVideo');
+  if (video) { video.pause?.(); video.srcObject = null; }
+  if (scanStream) {
+    scanStream.getTracks().forEach((t) => t.stop());
+    scanStream = null;
+  }
+}
+
+function tanganiHasilScan(pluRaw) {
+  const plu = String(pluRaw || '').trim();
+  if (!plu) return;
+  hentikanScan();
+  tutupModal('scanModal');
+  const ada = cari(plu);
+  if (ada) {
+    kataKunci = plu;
+    $('search').value = plu;
+    renderTabel();
+    tampilkanToast(`Item ditemukan: ${ada.name}`);
+    const baris = document.querySelector(`[data-plu="${CSS.escape(plu)}"]`)?.closest('tr');
+    baris?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } else {
+    bukaModalTambah(plu);
+    tampilkanToast(`PLU ${plu} belum ada. Silakan lengkapi item baru.`, true);
+  }
+}
+
 /* ---------- Barcode per item (berdasarkan PLU) ---------- */
 let barcodePluAktif = '';
 
@@ -445,7 +544,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderTabel();
   });
 
-  $('btnAdd').onclick = bukaModalTambah;
+  $('btnAdd').onclick = () => bukaModalTambah();
+  $('btnScan').onclick = mulaiScan;
   $('btnImport').onclick = () => bukaModal('importModal');
   $('addForm').addEventListener('submit', tambahItem);
   $('btnProsesImport').onclick = prosesImport;
@@ -465,6 +565,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   $('btnDownloadBackup').onclick = unduhBackupItem;
   $('btnDownloadBarcode').onclick = unduhBarcode;
+  $('btnScanManual').onclick = () => tanganiHasilScan($('scanManual').value);
+  $('scanManual').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') { e.preventDefault(); tanganiHasilScan($('scanManual').value); }
+  });
   $('btnSimpleReport').onclick = buatLaporanSimple;
   $('btnCopySimple').onclick = async () => {
     const ok = await salinTeks($('simpleContent').textContent);

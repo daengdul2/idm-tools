@@ -109,6 +109,7 @@
       </div>
       <button class="btn btn-success btn-sm" id="btnImport">Import Massal</button>
       <button class="btn btn-sm" id="btnAdd">+ Tambah Item</button>
+      <button class="btn btn-ghost btn-sm" id="btnScan" data-ikon="barcode">Scan Barcode</button>
       <button class="btn btn-ghost btn-sm" id="btnSimpleReport" data-ikon="clipboard">Laporan Simple</button>
       <div class="dropdown">
         <button class="btn btn-ghost btn-sm" id="btnExport">Ekspor / BAP ▾</button>
@@ -213,6 +214,33 @@
         <button class="btn btn-ghost" data-tutup="backupModal">Tutup</button>
         <button class="btn" id="btnCopyBackup">Salin Teks</button>
         <button class="btn btn-success" id="btnDownloadBackup">Unduh .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Scan barcode untuk tambah/cari item -->
+  <div id="scanModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Scan Barcode</h3><button class="btn btn-ghost btn-icon" data-tutup="scanModal" aria-label="Tutup" data-ikon="x"></button></div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:10px">Arahkan kamera ke barcode PLU. Jika item belum ada, form tambah item akan terbuka dengan PLU terisi.</div>
+        <div id="scanArea" style="position:relative;background:#111;border-radius:var(--radius);overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center">
+          <video id="scanVideo" autoplay playsinline muted style="width:100%;max-height:320px;object-fit:cover;display:block"></video>
+          <div id="scanOverlay" style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center">
+            <div style="width:72%;height:42%;border:2px solid rgba(255,255,255,.85);border-radius:10px;box-shadow:0 0 0 9999px rgba(0,0,0,.25)"></div>
+          </div>
+        </div>
+        <p class="note" id="scanStatus" style="margin:10px 0 0">Menyiapkan kamera...</p>
+        <div class="field" style="margin-top:12px;margin-bottom:0">
+          <label for="scanManual">Atau masukkan PLU manual</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" id="scanManual" placeholder="Ketik/scan dengan scanner fisik" inputmode="numeric" style="flex:1">
+            <button type="button" class="btn" id="btnScanManual">Gunakan</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-tutup="scanModal">Tutup</button>
       </div>
     </div>
   </div>
