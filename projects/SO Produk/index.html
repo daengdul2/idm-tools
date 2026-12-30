@@ -250,8 +250,13 @@
     <div class="modal-box">
       <div class="modal-head"><h3 id="barcodeModalTitle">Barcode PLU</h3><button class="btn btn-ghost btn-icon" data-tutup="barcodeModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
-        <div class="preview" style="margin-bottom:10px"><svg id="barcodeSvg"></svg></div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <button class="btn btn-ghost btn-icon" id="btnBarcodePrev" aria-label="Sebelumnya" title="Sebelumnya" data-ikon="chevron-left"></button>
+          <div class="preview" style="flex:1;margin-bottom:0;min-width:0"><svg id="barcodeSvg"></svg></div>
+          <button class="btn btn-ghost btn-icon" id="btnBarcodeNext" aria-label="Berikutnya" title="Berikutnya" data-ikon="chevron"></button>
+        </div>
         <p class="note center" id="barcodeCaption" style="margin:0"></p>
+        <p class="note center" id="barcodePos" style="margin:4px 0 0"></p>
       </div>
       <div class="modal-foot">
         <button class="btn btn-ghost" data-tutup="barcodeModal">Tutup</button>

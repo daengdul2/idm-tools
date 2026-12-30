@@ -481,12 +481,33 @@ function tanganiHasilScan(pluRaw) {
 /* ---------- Barcode per item (berdasarkan PLU) ---------- */
 let barcodePluAktif = '';
 
+function daftarBarcode() {
+  // Urutan mengikuti tampilan saat ini (filter + pencarian)
+  return [...document.querySelectorAll('#tableBody [data-aksi="barcode"]')].map((b) => b.dataset.plu);
+}
+
+function geserBarcode(arah) {
+  const list = daftarBarcode();
+  if (!list.length) return;
+  let i = list.indexOf(barcodePluAktif);
+  if (i === -1) i = 0;
+  i = (i + arah + list.length) % list.length;
+  tampilkanBarcode(list[i]);
+}
+
 function tampilkanBarcode(plu) {
   const p = cari(plu);
   if (!p) return tampilkanToast('Item tidak ditemukan.', true);
   barcodePluAktif = p.plu;
-  $('barcodeModalTitle').textContent = `Barcode — ${p.plu}`;
+  const list = daftarBarcode();
+  const i = list.indexOf(p.plu);
+  const pos = i >= 0 ? ` (${i + 1}/${list.length})` : '';
+  $('barcodeModalTitle').textContent = `Barcode — ${p.plu} · Stok Sistem ${Number(p.systemStock) || 0}${pos}`;
   $('barcodeCaption').textContent = `${p.name} (${p.category || KATEGORI_DEFAULT})`;
+  $('barcodePos').textContent = i >= 0 ? `Item ${i + 1} dari ${list.length}` : '';
+  const navOff = list.length <= 1;
+  $('btnBarcodePrev').disabled = navOff;
+  $('btnBarcodeNext').disabled = navOff;
   try {
     JsBarcode($('barcodeSvg'), p.plu, {
       format: 'CODE128',
@@ -565,6 +586,8 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   $('btnDownloadBackup').onclick = unduhBackupItem;
   $('btnDownloadBarcode').onclick = unduhBarcode;
+  $('btnBarcodePrev').onclick = () => geserBarcode(-1);
+  $('btnBarcodeNext').onclick = () => geserBarcode(1);
   $('btnScanManual').onclick = () => tanganiHasilScan($('scanManual').value);
   $('scanManual').addEventListener('keydown', (e) => {
     if (e.key === 'Enter') { e.preventDefault(); tanganiHasilScan($('scanManual').value); }
