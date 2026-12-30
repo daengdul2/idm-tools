@@ -116,13 +116,13 @@ function renderTabel() {
     const totalSistem = items.reduce((acc, p) => acc + (Number(p.systemStock) || 0), 0);
     const totalFisik = items.reduce((acc, p) => acc + (sudahDihitung(p) ? Number(p.physicalStock) || 0 : 0), 0);
     const katNav = katCustom ? `<div class="row-actions">
-      <button class="btn btn-ghost btn-sm" data-aksi="kat-naik" data-kat="${escapeHtml(kat)}" title="Naikkan kategori" ${idxKat === 0 ? 'disabled' : ''}>${ikon('up', 14)}</button>
+      <button class="btn btn-ghost btn-sm" data-aksi="kat-naik" data-kat="${escapeHtml(kat)}" title="Naikkan kategori" ${idxKat === 0 ? 'disabled' : ''}>${ikon('chevron-up', 14)}</button>
       <button class="btn btn-ghost btn-sm" data-aksi="kat-turun" data-kat="${escapeHtml(kat)}" title="Turunkan kategori" ${idxKat === urKat.length - 1 ? 'disabled' : ''}>${ikon('chevron-down', 14)}</button>
     </div>` : '';
     html += `<tr class="cat-row"><td colspan="6"><div class="cat-head${katCustom ? ' has-nav' : ''}"><b>${escapeHtml(kat)}</b><span class="cat-meta">${items.length} item &middot; Sistem ${totalSistem} &middot; Fisik ${totalFisik}</span>${katNav}</div></td></tr>`;
     html += items.map((p, idxItem) => {
       const b = lencana(p);
-      const itemNav = itemCustom ? `<button class="btn btn-ghost btn-sm" data-aksi="item-naik" data-plu="${escapeHtml(p.plu)}" title="Naikkan item" ${idxItem === 0 ? 'disabled' : ''}>${ikon('up', 14)}</button>
+      const itemNav = itemCustom ? `<button class="btn btn-ghost btn-sm" data-aksi="item-naik" data-plu="${escapeHtml(p.plu)}" title="Naikkan item" ${idxItem === 0 ? 'disabled' : ''}>${ikon('chevron-up', 14)}</button>
           <button class="btn btn-ghost btn-sm" data-aksi="item-turun" data-plu="${escapeHtml(p.plu)}" title="Turunkan item" ${idxItem === items.length - 1 ? 'disabled' : ''}>${ikon('chevron-down', 14)}</button>` : '';
       return `<tr class="item-row">
         <td>
