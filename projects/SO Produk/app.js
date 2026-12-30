@@ -362,7 +362,10 @@ function kumpulkanPerKategori() {
 function teksBackupItem() {
   const blok = [];
   kumpulkanPerKategori().forEach((items, kat) => {
-    blok.push([kat, ...items.map((p) => `${p.plu}, ${p.name}`)].join('\n'));
+    blok.push([kat, ...items.map((p) => {
+      const fisik = sudahDihitung(p) ? (Number(p.physicalStock) || 0) : '';
+      return `${p.plu}, ${p.name} ${Number(p.systemStock) || 0}/${fisik}`;
+    })].join('\n'));
   });
   return blok.join('\n\n');
 }
@@ -501,9 +504,8 @@ function tampilkanBarcode(plu) {
   barcodePluAktif = p.plu;
   const list = daftarBarcode();
   const i = list.indexOf(p.plu);
-  const pos = i >= 0 ? ` (${i + 1}/${list.length})` : '';
-  $('barcodeModalTitle').textContent = `Barcode — ${p.plu} · Stok Sistem ${Number(p.systemStock) || 0}${pos}`;
-  $('barcodeCaption').textContent = `${p.name} (${p.category || KATEGORI_DEFAULT})`;
+  $('barcodeModalTitle').textContent = `Barcode — ${p.plu}`;
+  $('barcodeCaption').textContent = `${p.name} (${p.category || KATEGORI_DEFAULT}) · Stok Sistem ${Number(p.systemStock) || 0}`;
   $('barcodePos').textContent = i >= 0 ? `Item ${i + 1} dari ${list.length}` : '';
   const navOff = list.length <= 1;
   $('btnBarcodePrev').disabled = navOff;
