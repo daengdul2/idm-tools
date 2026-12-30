@@ -1,11 +1,18 @@
 const KUNCI_DATA = 'saybread_opname_data';   // dipertahankan agar data lama tetap terbaca
 const KUNCI_TOKO = 'opname_store_name';
+const KUNCI_URUT_KAT = 'opname_sort_cat';
+const KUNCI_URUT_ITEM = 'opname_sort_item';
+const KUNCI_KAT_MANUAL = 'opname_order_cat_manual';
 const KATEGORI_DEFAULT = 'Umum';
 
 let products = [];
 let storeName = '';
 let filter = 'all';
 let kataKunci = '';
+let urutKategori = localStorage.getItem(KUNCI_URUT_KAT) || 'input';
+let urutItem = localStorage.getItem(KUNCI_URUT_ITEM) || 'input';
+let kategoriManual = [];
+try { kategoriManual = JSON.parse(localStorage.getItem(KUNCI_KAT_MANUAL) || '[]') || []; } catch (e) { kategoriManual = []; }
 
 /* ---------- Helper status hitung ---------- */
 const sudahDihitung = (p) => p.physicalStock !== null && p.physicalStock !== undefined && p.physicalStock !== '';
@@ -13,9 +20,35 @@ const selisih = (p) => Number(p.physicalStock) - Number(p.systemStock);
 const cari = (plu) => products.find((p) => p.plu === plu);
 
 function simpan() {
+  sinkronKategoriManual();
   simpanData(KUNCI_DATA, products);
   isiDaftarKategori();
   perbaruiStatistik();
+}
+
+function sinkronKategoriManual() {
+  const semua = [...new Set(products.map((p) => (p.category || '').trim() || KATEGORI_DEFAULT))];
+  kategoriManual = kategoriManual.filter((k) => semua.includes(k));
+  semua.forEach((k) => { if (!kategoriManual.includes(k)) kategoriManual.push(k); });
+  try { localStorage.setItem(KUNCI_KAT_MANUAL, JSON.stringify(kategoriManual)); } catch (e) { /* abaikan */ }
+}
+
+function urutanKategoriDipakai(grup) {
+  if (urutKategori === 'az') return [...grup.keys()].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  if (urutKategori === 'za') return [...grup.keys()].sort((a, b) => b.localeCompare(a, undefined, { numeric: true, sensitivity: 'base' }));
+  if (urutKategori === 'custom') {
+    return [...grup.keys()].sort((a, b) => {
+      const ia = kategoriManual.indexOf(a), ib = kategoriManual.indexOf(b);
+      return (ia === -1 ? 999 : ia) - (ib === -1 ? 999 : ib) || a.localeCompare(b);
+    });
+  }
+  return [...grup.keys()];
+}
+
+function urutkanItem(items) {
+  if (urutItem === 'name') return items.slice().sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: 'base' }));
+  if (urutItem === 'plu') return items.slice().sort((a, b) => a.plu.localeCompare(b.plu, undefined, { numeric: true, sensitivity: 'base' }));
+  return items;
 }
 
 function simpanDanRender() { simpan(); renderTabel(); }
@@ -75,12 +108,22 @@ function renderTabel() {
 
   $('emptyState').classList.toggle('hidden', daftar.length > 0);
   let html = '';
-  grup.forEach((items, kat) => {
+  const urKat = urutanKategoriDipakai(grup);
+  const katCustom = urutKategori === 'custom';
+  const itemCustom = urutItem === 'custom';
+  urKat.forEach((kat, idxKat) => {
+    const items = urutkanItem(grup.get(kat));
     const totalSistem = items.reduce((acc, p) => acc + (Number(p.systemStock) || 0), 0);
     const totalFisik = items.reduce((acc, p) => acc + (sudahDihitung(p) ? Number(p.physicalStock) || 0 : 0), 0);
-    html += `<tr class="cat-row"><td colspan="6"><div class="cat-head"><b>${escapeHtml(kat)}</b><span class="cat-meta">${items.length} item &middot; Sistem ${totalSistem} &middot; Fisik ${totalFisik}</span></div></td></tr>`;
-    html += items.map((p) => {
+    const katNav = katCustom ? `<div class="row-actions">
+      <button class="btn btn-ghost btn-sm" data-aksi="kat-naik" data-kat="${escapeHtml(kat)}" title="Naikkan kategori" ${idxKat === 0 ? 'disabled' : ''}>${ikon('up', 14)}</button>
+      <button class="btn btn-ghost btn-sm" data-aksi="kat-turun" data-kat="${escapeHtml(kat)}" title="Turunkan kategori" ${idxKat === urKat.length - 1 ? 'disabled' : ''}>${ikon('chevron-down', 14)}</button>
+    </div>` : '';
+    html += `<tr class="cat-row"><td colspan="6"><div class="cat-head${katCustom ? ' has-nav' : ''}"><b>${escapeHtml(kat)}</b><span class="cat-meta">${items.length} item &middot; Sistem ${totalSistem} &middot; Fisik ${totalFisik}</span>${katNav}</div></td></tr>`;
+    html += items.map((p, idxItem) => {
       const b = lencana(p);
+      const itemNav = itemCustom ? `<button class="btn btn-ghost btn-sm" data-aksi="item-naik" data-plu="${escapeHtml(p.plu)}" title="Naikkan item" ${idxItem === 0 ? 'disabled' : ''}>${ikon('up', 14)}</button>
+          <button class="btn btn-ghost btn-sm" data-aksi="item-turun" data-plu="${escapeHtml(p.plu)}" title="Turunkan item" ${idxItem === items.length - 1 ? 'disabled' : ''}>${ikon('chevron-down', 14)}</button>` : '';
       return `<tr class="item-row">
         <td>
           <div class="cell-title">${escapeHtml(p.name)}</div>
@@ -91,6 +134,7 @@ function renderTabel() {
         <td class="num">${b.selisih}</td>
         <td class="num">${b.status}</td>
         <td class="num"><div class="row-actions">
+          ${itemNav}
           <button class="btn btn-ghost btn-sm" data-aksi="barcode" data-plu="${escapeHtml(p.plu)}" title="Lihat barcode">${ikon('barcode', 15)}</button>
           <button class="btn btn-ghost btn-sm" data-aksi="edit" data-plu="${escapeHtml(p.plu)}" title="Edit item">${ikon('pencil', 15)}</button>
           <button class="btn btn-del" data-aksi="hapus" data-plu="${escapeHtml(p.plu)}" title="Hapus item">${ikon('trash', 15)}</button>
@@ -99,6 +143,54 @@ function renderTabel() {
     }).join('');
   });
   $('tableBody').innerHTML = html;
+}
+
+function pindahKategori(kat, arah) {
+  const grup = new Map();
+  products.forEach((p) => {
+    const k = (p.category || '').trim() || KATEGORI_DEFAULT;
+    if (!grup.has(k)) grup.set(k, []);
+  });
+  const ur = urutanKategoriDipakai(grup);
+  const i = ur.indexOf(kat);
+  const j = i + arah;
+  if (i === -1 || j < 0 || j >= ur.length) return;
+  const dari = kategoriManual.indexOf(ur[i]);
+  const ke = kategoriManual.indexOf(ur[j]);
+  if (dari === -1 || ke === -1) return;
+  [kategoriManual[dari], kategoriManual[ke]] = [kategoriManual[ke], kategoriManual[dari]];
+  try { localStorage.setItem(KUNCI_KAT_MANUAL, JSON.stringify(kategoriManual)); } catch (e) { /* abaikan */ }
+  renderTabel();
+}
+
+function pindahItem(plu, arah) {
+  const p = cari(plu);
+  if (!p) return;
+  const kat = (p.category || '').trim() || KATEGORI_DEFAULT;
+  const grup = new Map();
+  products.forEach((x) => {
+    const k = (x.category || '').trim() || KATEGORI_DEFAULT;
+    if (k === kat) { if (!grup.has(k)) grup.set(k, []); grup.get(k).push(x); }
+  });
+  const ur = urutkanItem(grup.get(kat) || []);
+  const i = ur.findIndex((x) => x.plu === plu);
+  const j = i + arah;
+  if (i === -1 || j < 0 || j >= ur.length) return;
+  const a = products.indexOf(ur[i]), b = products.indexOf(ur[j]);
+  if (a === -1 || b === -1) return;
+  [products[a], products[b]] = [products[b], products[a]];
+  simpanDanRender();
+}
+
+function simpanPengaturanUrutan() {
+  urutKategori = $('orderCategory').value;
+  urutItem = $('orderItems').value;
+  try {
+    localStorage.setItem(KUNCI_URUT_KAT, urutKategori);
+    localStorage.setItem(KUNCI_URUT_ITEM, urutItem);
+  } catch (e) { /* abaikan */ }
+  sinkronKategoriManual();
+  renderTabel();
 }
 
 /* ---------- Aksi pada baris tabel ---------- */
@@ -114,6 +206,12 @@ function aksiTabel(e) {
   const el = e.target.closest('[data-aksi]');
   if (!el) return;
   const { aksi, jenis, plu } = el.dataset;
+
+  const { kat } = el.dataset;
+  if (aksi === 'kat-naik') return void pindahKategori(kat, -1);
+  if (aksi === 'kat-turun') return void pindahKategori(kat, 1);
+  if (aksi === 'item-naik') return void pindahItem(plu, -1);
+  if (aksi === 'item-turun') return void pindahItem(plu, 1);
 
   if (aksi === 'tambah') ubahStok(plu, jenis, (n) => n + 1);
   else if (aksi === 'kurang') ubahStok(plu, jenis, (n) => n - 1);
@@ -214,7 +312,7 @@ function tambahItem(e) {
 
 function prosesImport() {
   const kategoriDefault = $('importCategory').value.trim() || KATEGORI_DEFAULT;
-  let tambah = 0, lewat = 0;
+  let tambah = 0, perbarui = 0;
   let kategoriAktif = '';
 
   $('importText').value.split('\n').forEach((baris) => {
@@ -250,20 +348,28 @@ function prosesImport() {
       systemStock = parseInt(mTunggal[2], 10);
     }
 
-    if (cari(plu)) { lewat++; return; }
-    products.push({
-      plu,
-      name,
-      category: kategoriAktif || kategoriDefault,
-      systemStock,
-      physicalStock,
-    });
-    tambah++;
+    const kat = kategoriAktif || kategoriDefault;
+    const lama = cari(plu);
+    if (lama) {
+      const berubah = lama.name !== name || lama.category !== kat ||
+        Number(lama.systemStock) !== systemStock ||
+        (mPasang && (sudahDihitung(lama) ? Number(lama.physicalStock) !== physicalStock : physicalStock !== null));
+      if (!berubah) return;
+      lama.name = name;
+      lama.category = kat;
+      lama.systemStock = systemStock;
+      // Format dengan "/" mengubah stok fisik; format lama tanpa "/" mempertahankan hasil opname
+      if (mPasang) lama.physicalStock = physicalStock;
+      perbarui++;
+    } else {
+      products.push({ plu, name, category: kat, systemStock, physicalStock });
+      tambah++;
+    }
   });
 
-  if (!tambah) return tampilkanToast('Tidak ada item baru. Periksa format atau PLU sudah ada.', true);
+  if (!tambah && !perbarui) return tampilkanToast('Tidak ada perubahan. Periksa format atau data sudah sama.', true);
   simpanDanRender();
-  tampilkanToast(`${tambah} item berhasil diimport` + (lewat ? ` (${lewat} dilewati)` : ''));
+  tampilkanToast(`Import selesai: ${tambah} item baru, ${perbarui} item diperbarui`);
   $('importText').value = '';
   tutupModal('importModal');
 }
@@ -566,6 +672,27 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('#filters button').forEach((x) => x.classList.toggle('active', x === b));
     renderTabel();
   });
+
+  $('orderCategory').value = urutKategori;
+  $('orderItems').value = urutItem;
+  $('orderCategory').onchange = simpanPengaturanUrutan;
+  $('orderItems').onchange = simpanPengaturanUrutan;
+  $('btnOrder').onclick = () => bukaModal('orderModal');
+  $('btnResetOrder').onclick = () => {
+    urutKategori = 'input';
+    urutItem = 'input';
+    kategoriManual = [];
+    try {
+      localStorage.removeItem(KUNCI_URUT_KAT);
+      localStorage.removeItem(KUNCI_URUT_ITEM);
+      localStorage.removeItem(KUNCI_KAT_MANUAL);
+    } catch (e) { /* abaikan */ }
+    $('orderCategory').value = 'input';
+    $('orderItems').value = 'input';
+    sinkronKategoriManual();
+    renderTabel();
+    tampilkanToast('Urutan dikembalikan ke urutan import');
+  };
 
   $('btnAdd').onclick = () => bukaModalTambah();
   $('btnScan').onclick = mulaiScan;

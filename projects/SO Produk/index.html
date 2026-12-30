@@ -14,6 +14,8 @@
   .cat-head b { font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--primary-text); }
   .cat-head span, .cat-head .cat-meta { font-size: .72rem; color: var(--text-muted); font-weight: 600; }
   .cat-meta { margin-left: auto; text-align: right; }
+  .cat-head.has-nav .cat-meta { margin-left: 0; }
+  .cat-head.has-nav .row-actions { margin-left: auto; }
 
   /* ---- Tampilan Android / layar sempit: tabel menjadi kartu per item ---- */
   @media (max-width: 720px) {
@@ -55,8 +57,11 @@
     tr.item-row td { border: 0; padding: 0; min-width: 0; }
     tr.item-row td:nth-child(1) { grid-column: 1 / -1; }
     tr.item-row td:nth-child(6) { grid-column: 1 / -1; }
-    .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
-    .row-actions .btn { flex: 1; }
+    tr.item-row .row-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    tr.item-row .row-actions .btn { flex: 1; }
+    .cat-head .row-actions { gap: 4px; flex-wrap: nowrap; }
+    .cat-head.has-nav { gap: 4px; }
+    .cat-head.has-nav .row-actions .btn { width: 26px; padding: 4px; }
 
     tr.item-row td:nth-child(2)::before,
     tr.item-row td:nth-child(3)::before {
@@ -110,6 +115,7 @@
       <button class="btn btn-success btn-sm" id="btnImport">Import Massal</button>
       <button class="btn btn-sm" id="btnAdd">+ Tambah Item</button>
       <button class="btn btn-ghost btn-sm" id="btnScan" data-ikon="barcode">Scan Barcode</button>
+      <button class="btn btn-ghost btn-sm" id="btnOrder" data-ikon="list">Urutan</button>
       <button class="btn btn-ghost btn-sm" id="btnSimpleReport" data-ikon="clipboard">Laporan Simple</button>
       <div class="dropdown">
         <button class="btn btn-ghost btn-sm" id="btnExport">Ekspor / BAP ▾</button>
@@ -144,6 +150,7 @@
       <div class="modal-head"><h3>Import Data Massal</h3><button class="btn btn-ghost btn-icon" data-tutup="importModal" aria-label="Tutup" data-ikon="x"></button></div>
       <div class="modal-body">
         <div class="hint">
+          PLU yang sudah ada akan <strong>diperbarui</strong> (nama, kategori &amp; stok) bila berbeda; format tanpa <b>/</b> mempertahankan stok fisik hasil opname.<br>
           Tulis <strong>baris kategori</strong> (tanpa koma), lalu item di bawahnya:
           <strong>PLU, Nama Item [Stok Sistem/Stok Fisik]</strong>.<br>
           Contoh:<br>
@@ -214,6 +221,38 @@
         <button class="btn btn-ghost" data-tutup="backupModal">Tutup</button>
         <button class="btn" id="btnCopyBackup">Salin Teks</button>
         <button class="btn btn-success" id="btnDownloadBackup">Unduh .txt</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pengaturan urutan kategori & item -->
+  <div id="orderModal" class="modal hidden">
+    <div class="modal-box">
+      <div class="modal-head"><h3>Pengaturan Urutan</h3><button class="btn btn-ghost btn-icon" data-tutup="orderModal" aria-label="Tutup" data-ikon="x"></button></div>
+      <div class="modal-body">
+        <div class="field">
+          <label for="orderCategory">Urutan kategori</label>
+          <select id="orderCategory">
+            <option value="input">Urutan muncul / import</option>
+            <option value="az">Nama A &rarr; Z</option>
+            <option value="za">Nama Z &rarr; A</option>
+            <option value="custom">Urutan manual (geser panah)</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="orderItems">Urutan item dalam kategori</label>
+          <select id="orderItems">
+            <option value="input">Urutan muncul / import</option>
+            <option value="name">Nama A &rarr; Z</option>
+            <option value="plu">PLU A &rarr; Z</option>
+            <option value="custom">Urutan manual (geser panah)</option>
+          </select>
+        </div>
+        <p class="note" style="margin:12px 0 0">Pilih <b>Urutan manual</b> lalu gunakan tombol panah naik/turun pada judul kategori atau baris item untuk mengaturnya. Pengaturan tersimpan otomatis di browser.</p>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-ghost" data-tutup="orderModal">Tutup</button>
+        <button class="btn" id="btnResetOrder">Kembalikan Urutan Import</button>
       </div>
     </div>
   </div>
